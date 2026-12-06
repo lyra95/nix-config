@@ -31,7 +31,7 @@ in {
   };
 
   flake.nixosConfigurations =
-    lib.genAttrs ["home" "dell" "work"] (name:
+    lib.genAttrs ["home" "work"] (name:
       inputs.nixpkgs.lib.nixosSystem {
         modules = [
           {

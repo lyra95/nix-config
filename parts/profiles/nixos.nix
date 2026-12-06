@@ -36,7 +36,7 @@
 
       # List packages installed in system profile. To search, run:
       # $ nix search wget
-      environment.systemPackages = with pkgs; [git vim];
+      environment.systemPackages = with pkgs; [git vim htop];
 
       environment.variables.EDITOR = "vim";
       bug-fix.fix-logind-race-condition = true;

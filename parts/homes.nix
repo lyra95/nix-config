@@ -75,7 +75,6 @@ in {
   flake.homeConfigurations = {
     inherit work;
     home = work;
-    dell = work;
 
     jo-macbook-air =
       mkHome {
