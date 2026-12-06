@@ -9,14 +9,13 @@
 in {
   flake.nixosModules = {
     tailscale = ../modules/nixos/tailscale;
-    xrdp = ../modules/nixos/xrdp;
     k3s = ../modules/nixos/k3s;
     bug-fix = ../modules/nixos/bug-fix;
     vscode = ../modules/wsl/vscode.nix;
     podman = ../modules/wsl/podman.nix;
 
     default = {
-      imports = with nixosModules; [bug-fix k3s tailscale xrdp];
+      imports = with nixosModules; [bug-fix k3s tailscale];
     };
     wsl = {
       imports = with nixosModules; [podman vscode];

@@ -20,8 +20,6 @@
     authKeyFile = config.age.secrets.tailscale-authkey.path;
   };
 
-  xrdp.enable = true;
-
   programs.firefox.enable = true;
   services.openssh = {
     enable = true;
