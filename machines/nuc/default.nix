@@ -8,13 +8,6 @@
     ./generated/configuration.nix
   ];
 
-  age.secrets.smb-secrets.file = ./smb-secrets.age;
-  cifs = {
-    mount = "/mnt/nuc_backup";
-    remote = "//jo-home/nuc_backup";
-    secret = config.age.secrets.smb-secrets.path;
-  };
-
   k3s = {
     enable = true;
     user = defaultUserName;
