@@ -35,11 +35,9 @@
       };
 
       settings.push.autoSetupRemote = true;
+      settings.init.defaultBranch = "main";
+      settings.merge.conflictstyle = "diff3";
 
-      settings.extraConfig = {
-        init.defaultBranch = "main";
-        merge.conflictstyle = "diff3";
-      };
     };
 
     programs.delta = {
