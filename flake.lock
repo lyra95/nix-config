@@ -287,8 +287,7 @@
         "nixpkgs": "nixpkgs",
         "nixvim": "nixvim",
         "pre-commit": "pre-commit",
-        "systems": "systems",
-        "vscode-server": "vscode-server"
+        "systems": "systems"
       }
     },
     "systems": {
@@ -303,26 +302,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "vscode-server": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794081290,
-        "narHash": "sha256-vJCjuYXp06XZ9rufttvv/W3mkzQzefYxEvmmsZfUmvw=",
-        "owner": "nix-community",
-        "repo": "nixos-vscode-server",
-        "rev": "e8aac40ed8d76486859741b1608badeca3475943",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nixos-vscode-server",
         "type": "github"
       }
     }

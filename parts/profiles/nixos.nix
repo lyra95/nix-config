@@ -7,11 +7,6 @@
 }: let
   coreModules = {
     age = inputs.agenix.nixosModules.age;
-    vscode-server = {
-      imports = [inputs.vscode-server.nixosModules.default];
-      services.vscode-server.enable = true;
-    };
-
     i18n = {
       # Select internationalisation properties.
       i18n.defaultLocale = "en_US.UTF-8";
