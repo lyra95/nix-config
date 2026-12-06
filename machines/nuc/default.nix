@@ -20,7 +20,6 @@
     authKeyFile = config.age.secrets.tailscale-authkey.path;
   };
 
-  programs.firefox.enable = true;
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = false;
