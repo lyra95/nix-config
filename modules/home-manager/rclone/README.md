@@ -8,6 +8,7 @@
 | [dropbox](docs/dropbox.md) | `~/Cloud/Dropbox` |
 | [onedrive](docs/onedrive.md) | `~/Cloud/OneDrive` |
 | [icloud](docs/icloud.md) | `~/Cloud/iCloud` |
+| [mybox](docs/mybox.md) | `~/Cloud/MYBOX` |
 
 ## NAS 로컬 설정
 
@@ -35,12 +36,13 @@ mkdir -p -m 700 ~/.config/rclone
 - Dropbox — `rclone config reconnect dropbox:`
 - OneDrive — `rclone config reconnect onedrive:` 실행 후 사용할 드라이브를 선택한다.
 - Google Drive — NAS의 `~/.config/rclone/rclone.conf`에 개인 OAuth 클라이언트의 `client_id`와 `client_secret`을 채운 뒤 `rclone config reconnect gdrive:`를 실행한다.
+- MYBOX — Windows의 Taildrive 공유를 사용한다. NAS에서 별도 OAuth 인증 없이 `rclone lsd mybox:`로 연결을 확인한다.
 
 인증을 마친 뒤 마운트를 시작한다. 로컬 설정에 없는 remote는 건너뛴다.
 
 ```bash
 rclone listremotes
-systemctl --user start rclone-mount:@{gdrive,dropbox,onedrive,icloud}.service
+systemctl --user start rclone-mount:@{gdrive,dropbox,onedrive,icloud,mybox}.service
 findmnt -t fuse.rclone
 ```
 

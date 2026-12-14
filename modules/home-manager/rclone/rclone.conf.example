@@ -4,6 +4,11 @@ type = dropbox
 [onedrive]
 type = onedrive
 
+[mybox]
+type = webdav
+url = http://100.100.100.100:8080/95hyouka@gmail.com/home/mybox/
+vendor = other
+
 [gdrive]
 type = drive
 scope = drive
