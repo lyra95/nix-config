@@ -1,0 +1,11 @@
+[dropbox]
+type = dropbox
+
+[onedrive]
+type = onedrive
+
+[gdrive]
+type = drive
+scope = drive
+client_id =
+client_secret =

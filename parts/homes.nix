@@ -39,7 +39,7 @@
         aws.enable = true;
         git.enable = true;
         git.wsl = true;
-        rclone.enable = true;
+        programs.rclone.enable = true;
         kind.enable = true;
       })
     ];
@@ -94,6 +94,7 @@ in {
         ({pkgs, ...}: {
           aws.enable = false;
           git.enable = true;
+          rclone.enable = true;
           programs.git.settings.credential."https://github.com".helper = "!gh auth git-credential";
           home.packages = [pkgs.k9s];
           programs.bash = {

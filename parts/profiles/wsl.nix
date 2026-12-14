@@ -29,6 +29,7 @@
         nixosModules.bug-fix
       ];
       wsl.enable = true;
+      programs.fuse.enable = true;
       wsl.defaultUser = userName;
       wsl.wslConf.network.hostname = name;
       wsl.wslConf.boot.initTimeout = 60000;

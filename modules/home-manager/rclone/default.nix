@@ -3,10 +3,33 @@
   lib,
   pkgs,
   ...
-}: {
-  options.rclone.enable = lib.mkEnableOption "use rclone";
+}: let
+  mount = remote: directory: {
+    Unit = {
+      Description = "Mount ${remote}: in ~/Cloud/${directory}";
+      ConditionPathExists = "%h/.config/rclone/rclone.conf";
+    };
+    Service = {
+      Type = "notify";
+      Environment = "PATH=/run/wrappers/bin:/run/current-system/sw/bin";
+      ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p %h/Cloud/${directory}";
+      ExecStart = "${lib.getExe pkgs.rclone} mount ${remote}: %h/Cloud/${directory} --config=%h/.config/rclone/rclone.conf --vfs-cache-mode=off";
+      Restart = "on-failure";
+      RestartSec = 30;
+    };
+    Install.WantedBy = ["default.target"];
+  };
+in {
+  options.rclone.enable = lib.mkEnableOption "rclone cloud mounts";
 
   config = lib.mkIf config.rclone.enable {
-    home.packages = [pkgs.rclone];
+    # Leave remote definitions and refreshed credentials in the user's rclone.conf.
+    programs.rclone.enable = true;
+
+    systemd.user.services = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      "rclone-mount:@gdrive" = mount "gdrive" "GoogleDrive";
+      "rclone-mount:@dropbox" = mount "dropbox" "Dropbox";
+      "rclone-mount:@onedrive" = mount "onedrive" "OneDrive";
+    };
   };
 }
