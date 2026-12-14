@@ -19,3 +19,13 @@ client_secret =
 # [icloud]
 # type = iclouddrive
 # service = drive
+
+# Uncomment both sections after filling in the bucket-scoped key and bucket name.
+# [b2]
+# type = b2
+# account = <applicationKeyId>
+# key = <applicationKey>
+#
+# [backblaze]
+# type = alias
+# remote = b2:<bucket-name>

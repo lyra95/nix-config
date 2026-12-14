@@ -33,6 +33,7 @@ in {
       "rclone-mount:@onedrive" = mount "onedrive" "OneDrive";
       "rclone-mount:@icloud" = mount "icloud" "iCloud";
       "rclone-mount:@mybox" = mount "mybox" "MYBOX";
+      "rclone-mount:@backblaze" = mount "backblaze" "Backblaze";
     };
   };
 }
