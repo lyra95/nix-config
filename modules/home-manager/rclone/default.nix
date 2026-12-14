@@ -12,6 +12,7 @@
     Service = {
       Type = "notify";
       Environment = "PATH=/run/wrappers/bin:/run/current-system/sw/bin";
+      ExecCondition = "${pkgs.gnugrep}/bin/grep -Fxq '[${remote}]' %h/.config/rclone/rclone.conf";
       ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p %h/Cloud/${directory}";
       ExecStart = "${lib.getExe pkgs.rclone} mount ${remote}: %h/Cloud/${directory} --config=%h/.config/rclone/rclone.conf --vfs-cache-mode=off";
       Restart = "on-failure";
@@ -30,6 +31,7 @@ in {
       "rclone-mount:@gdrive" = mount "gdrive" "GoogleDrive";
       "rclone-mount:@dropbox" = mount "dropbox" "Dropbox";
       "rclone-mount:@onedrive" = mount "onedrive" "OneDrive";
+      "rclone-mount:@icloud" = mount "icloud" "iCloud";
     };
   };
 }

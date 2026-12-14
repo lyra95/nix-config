@@ -9,3 +9,8 @@ type = drive
 scope = drive
 client_id =
 client_secret =
+
+# Create this remote with rclone config so it can prompt for the password and 2FA.
+# [icloud]
+# type = iclouddrive
+# service = drive

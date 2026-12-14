@@ -7,6 +7,7 @@
 | [gdrive](docs/gdrive.md) | `~/Cloud/GoogleDrive` |
 | [dropbox](docs/dropbox.md) | `~/Cloud/Dropbox` |
 | [onedrive](docs/onedrive.md) | `~/Cloud/OneDrive` |
+| [icloud](docs/icloud.md) | `~/Cloud/iCloud` |
 
 ## NAS 로컬 설정
 
@@ -16,7 +17,7 @@ Home Manager는 마운트 서비스만 관리하며 VFS 디스크 캐시는 끈�
 
 ## 최초 설정 또는 파일 유실 시 복구
 
-Windows에서 SSH 터널로 접속한다.
+브라우저 인증이 필요한 드라이브는 Windows에서 SSH 터널로 접속한다. [iCloud Drive](docs/icloud.md)는 일반 SSH 접속으로 설정할 수 있다.
 
 ```powershell
 ssh -L 53682:127.0.0.1:53682 jo@jonuc
@@ -35,11 +36,11 @@ mkdir -p -m 700 ~/.config/rclone
 - OneDrive — `rclone config reconnect onedrive:` 실행 후 사용할 드라이브를 선택한다.
 - Google Drive — NAS의 `~/.config/rclone/rclone.conf`에 개인 OAuth 클라이언트의 `client_id`와 `client_secret`을 채운 뒤 `rclone config reconnect gdrive:`를 실행한다.
 
-세 드라이브의 인증을 마친 뒤 마운트를 시작한다.
+인증을 마친 뒤 마운트를 시작한다. 로컬 설정에 없는 remote는 건너뛴다.
 
 ```bash
 rclone listremotes
-systemctl --user start rclone-mount:@{gdrive,dropbox,onedrive}.service
+systemctl --user start rclone-mount:@{gdrive,dropbox,onedrive,icloud}.service
 findmnt -t fuse.rclone
 ```
 
