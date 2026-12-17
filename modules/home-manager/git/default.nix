@@ -21,6 +21,7 @@
       lfs.enable = true;
       settings.user.name = "jo";
       settings.user.email = "95hyouka@gmail.com";
+      settings.credential."https://github.com".helper = "!gh auth git-credential";
 
       settings.alias = {
         # Prettier `git log`
@@ -37,7 +38,6 @@
       settings.push.autoSetupRemote = true;
       settings.init.defaultBranch = "main";
       settings.merge.conflictstyle = "diff3";
-
     };
 
     programs.delta = {

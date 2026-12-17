@@ -100,7 +100,6 @@ in {
           aws.enable = false;
           git.enable = true;
           rclone.enable = true;
-          programs.git.settings.credential."https://github.com".helper = "!gh auth git-credential";
           home.packages = [pkgs.k9s];
           programs.bash = {
             shellAliases.k = "kubectl";
