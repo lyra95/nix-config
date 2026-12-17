@@ -35,7 +35,7 @@
       stateVersion = "24.05";
     } [
       ({pkgs, ...}: {
-        home.packages = [pkgs.stu pkgs.claude-code pkgs.codex];
+        home.packages = with pkgs; [stu claude-code codex openssl];
         aws.enable = true;
         git.enable = true;
         git.wsl = true;
