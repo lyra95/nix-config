@@ -28,21 +28,22 @@
           ];
       });
 
-  work =
+  mkWslHome = extraModules:
     mkHome {
       name = "jo";
       system = "x86_64-linux";
       stateVersion = "24.05";
-    } [
-      ({pkgs, ...}: {
-        home.packages = with pkgs; [stu claude-code codex openssl];
-        aws.enable = true;
-        git.enable = true;
-        git.wsl = true;
-        programs.rclone.enable = true;
-        kind.enable = true;
-      })
-    ];
+    } ([
+        ({pkgs, ...}: {
+          home.packages = with pkgs; [stu claude-code codex openssl];
+          aws.enable = true;
+          git.enable = true;
+          git.wsl = true;
+          programs.rclone.enable = true;
+          kind.enable = true;
+        })
+      ]
+      ++ extraModules);
 in {
   imports = [inputs.home-manager.flakeModules.default];
 
@@ -73,8 +74,12 @@ in {
   };
 
   flake.homeConfigurations = {
-    inherit work;
-    home = work;
+    home = mkWslHome [];
+    work = mkWslHome [
+      ({pkgs, ...}: {
+        home.packages = [pkgs.pulumi];
+      })
+    ];
 
     jo-macbook-air =
       mkHome {
