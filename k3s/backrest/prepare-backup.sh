@@ -12,10 +12,6 @@ kubectl=(timeout 30 /runtime/kubectl -n "$namespace")
 
 bash /settings/restart-pending.sh "$marker"
 [[ -d $source_dir && -n $(ls -A "$source_dir") ]]
-if [[ $app == forgejo ]]; then
-  [[ -s $source_dir/gitea/gitea.db && -s $source_dir/gitea/conf/app.ini ]]
-  [[ -d $source_dir/git/repositories && -d $source_dir/git/lfs ]]
-fi
 [[ $("${kubectl[@]}" get deployment "$app" -o jsonpath='{.spec.replicas}') == 1 ]]
 
 # Only clear the private staging directory. The source mount is read-only.

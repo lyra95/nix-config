@@ -22,6 +22,10 @@ spec:
           hostPath:
             path: /home/jo/data/forgejo
             type: Directory
+        - name: anki
+          hostPath:
+            path: /home/jo/data/anki
+            type: Directory
         - name: rclone
           hostPath:
             path: /home/jo/.config/rclone/rclone.conf
@@ -112,4 +116,7 @@ spec:
               mountPath: /snapshots
             - name: forgejo
               mountPath: /sources/forgejo
+              readOnly: true
+            - name: anki
+              mountPath: /sources/anki
               readOnly: true
