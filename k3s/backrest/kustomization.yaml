@@ -21,6 +21,7 @@ configMapGenerator:
     files:
       - config.json
       - anki.sh
+      - calibre.sh
       - forgejo.sh
       - prepare-backup.sh
       - restart-pending.sh

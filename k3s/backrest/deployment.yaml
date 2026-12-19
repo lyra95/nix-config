@@ -26,6 +26,10 @@ spec:
           hostPath:
             path: /home/jo/data/anki
             type: Directory
+        - name: calibre
+          hostPath:
+            path: /home/jo/data/calibre/config
+            type: Directory
         - name: rclone
           hostPath:
             path: /home/jo/.config/rclone/rclone.conf
@@ -119,4 +123,7 @@ spec:
               readOnly: true
             - name: anki
               mountPath: /sources/anki
+              readOnly: true
+            - name: calibre
+              mountPath: /sources/calibre
               readOnly: true
