@@ -12,7 +12,10 @@
       "password": "${file:/secrets/restic-password}",
       "autoInitialize": true,
       "prunePolicy": {"schedule": {"cron": "0 6 * * 0"}, "maxUnusedPercent": 5},
-      "checkPolicy": {"schedule": {"cron": "0 7 * * 0"}, "structureOnly": true},
+      "checkPolicy": {
+        "schedule": {"cron": "0 7 * * 0"},
+        "readDataSubsetPercent": 100
+      },
       "hooks": [
         {
           "conditions": ["CONDITION_ANY_ERROR", "CONDITION_SNAPSHOT_WARNING"],
