@@ -11,7 +11,7 @@ spec:
     spec:
       containers:
         - name: calibre
-          image: lscr.io/linuxserver/calibre:v9.4.0-ls389
+          image: lscr.io/linuxserver/calibre:v9.21.0-ls439
           env:
             - name: PUID
               value: "1000"
@@ -34,8 +34,8 @@ spec:
           volumeMounts:
             - name: calibre
               mountPath: /config
-        - name: calibre-web
-          image: lscr.io/linuxserver/calibre-web:0.6.26-ls371
+        - name: calibre-web-automated
+          image: docker.io/crocodilestick/calibre-web-automated:v4.0.8
           env:
             - name: PUID
               value: "1000"
@@ -43,19 +43,20 @@ spec:
               value: "1000"
             - name: TZ
               value: Asia/Seoul
-            - name: PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: calibre-auth
-                  key: password
           ports:
             - containerPort: 8083
               name: calibre-web
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: calibre-web
           volumeMounts:
-            - name: calibre
+            - name: cwa
               mountPath: /config
             - name: books
-              mountPath: /books
+              mountPath: /calibre-library
+            - name: ingest
+              mountPath: /cwa-book-ingest
       volumes:
         - name: calibre
           hostPath:
@@ -64,4 +65,12 @@ spec:
         - name: books
           hostPath:
             path: /home/jo/data/calibre/config/Calibre Library
+            type: Directory
+        - name: cwa
+          hostPath:
+            path: /home/jo/data/calibre/config/cwa
+            type: Directory
+        - name: ingest
+          hostPath:
+            path: /home/jo/data/calibre/ingest
             type: Directory

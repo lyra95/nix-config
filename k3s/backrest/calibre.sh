@@ -2,8 +2,8 @@
 set -euo pipefail
 
 library="/sources/calibre/Calibre Library"
-if [[ ! -s "$library/metadata.db" || ! -s /sources/calibre/app.db ]]; then
-  echo "Missing or empty Calibre or Calibre-Web database" >&2
+if [[ ! -s "$library/metadata.db" || ! -s /sources/calibre/cwa/app.db || ! -s /sources/calibre/cwa/cwa.db ]]; then
+  echo "Missing or empty Calibre or Calibre-Web Automated database" >&2
   exit 1
 fi
 

@@ -40,7 +40,7 @@ $value = kubectl -n backrest get secret backrest -o jsonpath='{.data.admin-passw
 
 - Plan의 시작 Hook은 `forgejo.sh`, `anki.sh` 또는 `calibre.sh`를 실행한다. 각 스크립트가 앱별 필수 파일과 디렉터리를 확인한 후 공통 스크립트 `prepare-backup.sh`를 호출한다. 원본 검증이 실패하면 앱을 중지하지 않는다.
 - 공통 스크립트는 대상 앱만 1개에서 0개로 축소하고 Pod가 사라지면 읽기 전용 원본을 `/snapshots/<app>`으로 복사한다. 즉시 1개로 복구하고 rollout을 확인한 후 Restic이 복사본을 각 원격으로 전송한다. 임시 복사본은 다음 실행에서 교체되며 Pod를 삭제하면 사라진다.
-- Calibre는 `/home/jo/data/calibre/config` 전체를 보존한다. 도서 파일, `Calibre Library/metadata.db`, Calibre-Web의 `app.db`를 확인한 뒤 복사하는 동안 데스크톱과 웹 서비스를 함께 중지한다.
+- Calibre는 `/home/jo/data/calibre/config` 전체를 보존한다. 도서 파일, `Calibre Library/metadata.db`, Calibre-Web Automated의 `cwa/app.db`와 `cwa/cwa.db`를 확인한 뒤 복사하는 동안 데스크톱과 웹 서비스를 함께 중지한다. 자동 가져오기 대기 폴더인 `/home/jo/data/calibre/ingest`는 백업에서 제외한다.
 - Anki는 `/home/jo/data/anki`의 컬렉션과 미디어를 함께 보존한다. 복사 및 Pod 초기화 동안 동기화가 중단된다. 재시작할 때 init 컨테이너가 Anki를 설치하므로 패키지 다운로드가 가능해야 한다.
 - `prepare-backup.sh`는 앱 중지 전에 `/state/restart-<namespace>.<app>` 파일을 만든다. 복사 성공 여부와 관계없이 `restart-pending.sh`를 호출해 해당 앱을 재시작한다. rollout이 성공한 뒤에만 표시 파일을 삭제한다.
 - Backrest 기동 시 `restart-pending.sh`가 남은 표시 파일을 모두 처리한다. 기존 `/state/restart-forgejo-forgejo`도 인식한다. 복구가 막히면 백업 작업이 멈췄는지 확인하고 `kubectl -n forgejo scale deployment/forgejo --replicas=1`로 복구한다.
@@ -59,7 +59,7 @@ kubectl -n backrest exec deployment/backrest -c backrest -- sh -ec 'dir=$(mktemp
 
 Anki는 동기화를 중지하고 기존 데이터를 따로 보관한 뒤 `snapshots/anki/` 전체를 `/home/jo/data/anki/`에 복원한다. 계정별 컬렉션과 미디어를 같은 시점으로 복구한다. Anki Pod를 다시 시작한 후 클라이언트에서 동기화 방향을 확인한다.
 
-Calibre는 예약 작업과 Deployment를 중지하고 기존 데이터를 별도 보관한 뒤 `snapshots/calibre/`의 내용을 숨김 파일과 권한까지 포함해 `/home/jo/data/calibre/config/`에 복원한다. 도서와 두 DB를 같은 시점으로 복원하고 재시작 후 데스크톱의 서재와 웹 로그인, 다운로드를 확인한다.
+Calibre는 예약 작업과 Deployment를 중지하고 기존 데이터를 별도 보관한 뒤 `snapshots/calibre/`의 내용을 숨김 파일과 권한까지 포함해 `/home/jo/data/calibre/config/`에 복원한다. 도서와 `cwa/`를 같은 시점으로 복원한다. 자동 가져오기 폴더는 빈 디렉터리로 준비한다. 재시작 후 데스크톱의 서재와 웹 로그인, 다운로드를 확인한다. 전환 전 스냅샷은 [Calibre 전환 절차](../calibre/README.md)를 따른다.
 
 ## 서비스 추가
 
