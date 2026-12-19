@@ -8,7 +8,7 @@ Follow the [general coding style](docs/coding-style/general.md) for all code cha
 
 ## K3s
 
-- Follow the [K3s operations guide](docs/k3s/readme.md) for validation, deployment and storage moves. Run the commands from `k3s/`.
+- Follow the [K3s operations guide](docs/k3s/readme.md) for DNS changes, storage locations and cluster recovery. Run the commands from `k3s/`.
 - Before applying changes, confirm that `kubectl config current-context` returns `tailscale-operator.tail2c2b4.ts.net`.
 
 ## Commits and Pull Requests

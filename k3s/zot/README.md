@@ -1,28 +1,8 @@
 # zot
 
-`jonuc`의 개인용 OCI 레지스트리다. [내장 웹 UI](https://zot.tail2c2b4.ts.net)와 Docker 클라이언트가 같은 Tailnet HTTPS 주소를 사용한다. zot v2.1.24 Pod 하나와 `local-path` PVC 하나로 동작한다. 웹 UI와 이미지 검색을 활성화했다. [zot 공식 설정 문서](https://zotregistry.dev/v2.1.24/admin-guide/admin-configuration/)
+## 로그인
 
-## 사용
+[웹 UI](https://zot.tail2c2b4.ts.net)와 Docker는 `admin` 계정을 공유한다. 비밀번호는 `zot` 네임스페이스의 `zot-auth` Secret에서 `initial-password`로 조회한다.
 
-웹 UI와 `docker login`에서 사용자 이름 `admin`을 사용한다. 비밀번호는 [SealedSecret](sealed-secret.yaml)에서 복호화된 `zot-auth` Secret의 `initial-password`에 있다. `nix-config/k3s` 디렉터리에서 PowerShell로 클립보드로 복사할 수 있다.
-
-```powershell
-$encoded = ssh jo@jonuc kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml -n zot get secret zot-auth '-o=jsonpath={.data.initial-password}'
-[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded)) | Set-Clipboard
-docker login zot.tail2c2b4.ts.net -u admin
-```
-
-이미지 이름은 `zot.tail2c2b4.ts.net/<저장소>:<태그>` 형식이다. 예를 들어 `zot.tail2c2b4.ts.net/tools/alpine:3.23`으로 태그한 뒤 해당 이름으로 push하거나 pull할 수 있다.
-
-## 배포 및 복구
-
-`zot` 네임스페이스를 준비한 뒤 `nix-config/k3s` 디렉터리에서 적용한다. [Sealed Secrets 컨트롤러](../../docs/k3s/kubeseal.md)가 `zot-auth` Secret을 생성한다.
-
-```powershell
-kubectl kustomize ./zot |
-  ssh jo@jonuc kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml apply --dry-run=server -f -
-kubectl kustomize ./zot |
-  ssh jo@jonuc kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml apply -f -
-ssh jo@jonuc kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml -n zot rollout status deployment/zot
-```
+## 비밀번호 변경
 
