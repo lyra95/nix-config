@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backrest
+spec:
+  selector: {}
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      serviceAccountName: backrest
+      hostname: backrest
+      nodeSelector:
+        kubernetes.io/hostname: jonuc
+      terminationGracePeriodSeconds: 240
+      volumes:
+        - name: state
+          hostPath:
+            path: /home/jo/data/backrest
+            type: Directory
+        - name: forgejo
+          hostPath:
+            path: /home/jo/data/forgejo
+            type: Directory
+        - name: rclone
+          hostPath:
+            path: /home/jo/.config/rclone/rclone.conf
+            type: File
+        - name: snapshots
+          emptyDir: {}
+        - name: runtime
+          emptyDir: {}
+        - name: settings
+          configMap:
+            name: backrest-config
+        - name: secrets
+          secret:
+            secretName: backrest
+            defaultMode: 0400
+            items:
+              - key: admin-bcrypt
+                path: admin-bcrypt
+              - key: restic-password
+                path: restic-password
+              - key: telegram-token
+                path: telegram-token
+              - key: telegram-chat
+                path: telegram-chat
+      initContainers:
+        - name: configure
+          image: alpine/k8s:1.35.0
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              umask 077
+              cp "$(command -v kubectl)" /runtime/kubectl
+              jq --rawfile chat /secrets/telegram-chat '
+                (.repos[].hooks[]? | select(.actionTelegram) | .actionTelegram.chatId) = $chat
+              ' /settings/config.json > /runtime/external.json
+          volumeMounts:
+            - name: runtime
+              mountPath: /runtime
+            - name: settings
+              mountPath: /settings
+            - name: secrets
+              mountPath: /secrets
+              readOnly: true
+      containers:
+        - name: backrest
+          image: ghcr.io/garethgeorge/backrest:v1.15.1
+          command: ["/sbin/tini", "--", "/bin/bash", "-ec"]
+          args:
+            - |
+              bash /settings/restart-pending.sh /state/restart-*
+              exec /backrest
+          env:
+            - name: TZ
+              value: Asia/Seoul
+            - name: BACKREST_DATA
+              value: /state/data
+            - name: BACKREST_CONFIG
+              value: /state/config.json
+            - name: BACKREST_EXTERNAL_CONFIG
+              value: /runtime/external.json
+            - name: BACKREST_RESTIC_COMMAND
+              value: /bin/restic
+            - name: BACKREST_PORT
+              value: 0.0.0.0:9898
+            - name: RCLONE_CONFIG
+              value: /etc/rclone/rclone.conf
+          ports:
+            - name: http
+              containerPort: 9898
+          readinessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: state
+              mountPath: /state
+            - name: rclone
+              mountPath: /etc/rclone/rclone.conf
+              readOnly: true
+            - name: runtime
+              mountPath: /runtime
+            - name: settings
+              mountPath: /settings
+            - name: secrets
+              mountPath: /secrets
+              readOnly: true
+            - name: snapshots
+              mountPath: /snapshots
+            - name: forgejo
+              mountPath: /sources/forgejo
+              readOnly: true

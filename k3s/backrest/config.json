@@ -1,0 +1,44 @@
+{
+  "instance": "jonuc",
+  "auth": {
+    "users": [
+      {"name": "jo", "passwordBcrypt": "${file:/secrets/admin-bcrypt}"}
+    ]
+  },
+  "repos": [
+    {
+      "id": "forgejo-dropbox",
+      "uri": "rclone:dropbox:Backups/forgejo",
+      "password": "${file:/secrets/restic-password}",
+      "autoInitialize": true,
+      "prunePolicy": {"schedule": {"cron": "0 6 * * 0"}, "maxUnusedPercent": 5},
+      "checkPolicy": {"schedule": {"cron": "0 7 * * 0"}, "structureOnly": true},
+      "hooks": [
+        {
+          "conditions": ["CONDITION_ANY_ERROR", "CONDITION_SNAPSHOT_WARNING"],
+          "actionTelegram": {
+            "botToken": "${file:/secrets/telegram-token}",
+            "chatId": "",
+            "template": "🔴 jonuc Forgejo 백업 오류 또는 경고. https://backrest.tail2c2b4.ts.net 에서 작업 기록을 확인하세요."
+          }
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "forgejo",
+      "repo": "forgejo-dropbox",
+      "paths": ["/snapshots/forgejo"],
+      "schedule": {"cron": "0 4 * * *", "clock": "CLOCK_LOCAL"},
+      "retention": {"policyTimeBucketed": {"daily": 7, "weekly": 4, "monthly": 6}},
+      "hooks": [
+        {
+          "conditions": ["CONDITION_SNAPSHOT_START"],
+          "onError": "ON_ERROR_FATAL",
+          "actionCommand": {"command": "bash /settings/prepare-backup.sh forgejo forgejo"}
+        }
+      ]
+    }
+  ]
+}
