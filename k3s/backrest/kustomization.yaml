@@ -20,5 +20,6 @@ configMapGenerator:
   - name: backrest-config
     files:
       - config.json
+      - forgejo.sh
       - prepare-backup.sh
       - restart-pending.sh

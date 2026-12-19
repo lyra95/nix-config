@@ -2,7 +2,10 @@
   "instance": "jonuc",
   "auth": {
     "users": [
-      {"name": "jo", "passwordBcrypt": "${file:/secrets/admin-bcrypt}"}
+      {
+        "name": "jo",
+        "passwordBcrypt": "${file:/secrets/admin-bcrypt}"
+      }
     ]
   },
   "repos": [
@@ -11,14 +14,24 @@
       "uri": "rclone:dropbox:Backups/forgejo",
       "password": "${file:/secrets/restic-password}",
       "autoInitialize": true,
-      "prunePolicy": {"schedule": {"cron": "0 6 * * 0"}, "maxUnusedPercent": 5},
+      "prunePolicy": {
+        "schedule": {
+          "cron": "0 6 * * 0"
+        },
+        "maxUnusedPercent": 5
+      },
       "checkPolicy": {
-        "schedule": {"cron": "0 7 * * 0"},
+        "schedule": {
+          "cron": "0 7 * * 0"
+        },
         "readDataSubsetPercent": 100
       },
       "hooks": [
         {
-          "conditions": ["CONDITION_ANY_ERROR", "CONDITION_SNAPSHOT_WARNING"],
+          "conditions": [
+            "CONDITION_ANY_ERROR",
+            "CONDITION_SNAPSHOT_WARNING"
+          ],
           "actionTelegram": {
             "botToken": "${file:/secrets/telegram-token}",
             "chatId": "",
@@ -32,14 +45,29 @@
     {
       "id": "forgejo",
       "repo": "forgejo-dropbox",
-      "paths": ["/snapshots/forgejo"],
-      "schedule": {"cron": "0 4 * * *", "clock": "CLOCK_LOCAL"},
-      "retention": {"policyTimeBucketed": {"daily": 7, "weekly": 4, "monthly": 6}},
+      "paths": [
+        "/snapshots/forgejo"
+      ],
+      "schedule": {
+        "cron": "0 4 * * *",
+        "clock": "CLOCK_LOCAL"
+      },
+      "retention": {
+        "policyTimeBucketed": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 6
+        }
+      },
       "hooks": [
         {
-          "conditions": ["CONDITION_SNAPSHOT_START"],
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
           "onError": "ON_ERROR_FATAL",
-          "actionCommand": {"command": "bash /settings/prepare-backup.sh forgejo forgejo"}
+          "actionCommand": {
+            "command": "bash /settings/forgejo.sh"
+          }
         }
       ]
     }
