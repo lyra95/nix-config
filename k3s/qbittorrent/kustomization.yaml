@@ -17,4 +17,4 @@ resources:
 
 images:
   - name: lscr.io/linuxserver/qbittorrent
-    newTag: 5.3.1_v2.1.3-ls492
+    newTag: 5.3.1_v2.1.3-ls494
