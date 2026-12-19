@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qbittorrent
+spec:
+  selector: {}
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: jonuc
+      automountServiceAccountToken: false
+      initContainers:
+        - name: init-config
+          image: lscr.io/linuxserver/qbittorrent
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 100
+          env:
+            - name: WEBUI_PASSWORD_PBKDF2
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-auth
+                  key: password-pbkdf2
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              config_dir=/config/qBittorrent
+              config_file="$config_dir/qBittorrent.conf"
+              if [ -e "$config_file" ]; then
+                exit 0
+              fi
+              mkdir -p "$config_dir"
+              config_tmp=$(mktemp "$config_dir/.qBittorrent.conf.XXXXXX")
+              trap 'rm -f "$config_tmp"' EXIT
+              cat /defaults/qBittorrent.conf > "$config_tmp"
+              cat >> "$config_tmp" <<EOF
+
+              [WebUI]
+              Username=admin
+              Password_PBKDF2="@ByteArray(${WEBUI_PASSWORD_PBKDF2:?})"
+              EOF
+              mv "$config_tmp" "$config_file"
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: qbittorrent
+          image: lscr.io/linuxserver/qbittorrent
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "100"
+            - name: TZ
+              value: Asia/Seoul
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: downloads
+              mountPath: /downloads
+      volumes:
+        - name: config
+          hostPath:
+            path: /home/jo/data/qbittorrent/config
+            type: Directory
+        - name: downloads
+          hostPath:
+            path: /home/jo/data/qbittorrent/downloads
+            type: Directory

@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jellyfin-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - jellyfin
+  defaultBackend:
+    service:
+      name: jellyfin
+      port:
+        name: http

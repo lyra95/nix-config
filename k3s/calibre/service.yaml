@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: calibre
+spec:
+  selector: {}
+  ports:
+    - name: desktop
+      protocol: TCP
+      port: 30080
+      targetPort: desktop
+    - name: webserver
+      protocol: TCP
+      port: 30081
+      targetPort: webserver
+    - name: web
+      protocol: TCP
+      port: 80
+      targetPort: calibre-web

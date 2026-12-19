@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calibre
+spec:
+  selector: {}
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      containers:
+        - name: calibre
+          image: lscr.io/linuxserver/calibre:v9.4.0-ls389
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Asia/Seoul
+            - name: CUSTOM_USER
+              value: admin
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: calibre-auth
+                  key: password
+          ports:
+            - containerPort: 8080
+              name: desktop
+            - containerPort: 8081
+              name: webserver
+          volumeMounts:
+            - name: calibre
+              mountPath: /config
+        - name: calibre-web
+          image: lscr.io/linuxserver/calibre-web:0.6.26-ls371
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: Asia/Seoul
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: calibre-auth
+                  key: password
+          ports:
+            - containerPort: 8083
+              name: calibre-web
+          volumeMounts:
+            - name: calibre
+              mountPath: /config
+            - name: books
+              mountPath: /books
+      volumes:
+        - name: calibre
+          hostPath:
+            path: /home/jo/data/calibre/config
+            type: Directory
+        - name: books
+          hostPath:
+            path: /home/jo/data/calibre/config/Calibre Library
+            type: Directory

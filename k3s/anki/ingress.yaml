@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: anki-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - anki
+  defaultBackend:
+    service:
+      name: anki
+      port:
+        name: web

@@ -1,0 +1,18 @@
+http:
+  port: 8080
+auth:
+  methods:
+    password:
+      adminUsername: admin
+      minLength: 4
+server:
+  sources:
+    - path: /home/jo
+      name: jo
+      config:
+        rules:
+          # Browse rclone mounts on demand without scanning remote storage.
+          - folderPath: Cloud
+            viewable: true
+          - folderPath: data/filebrowser
+            viewable: true

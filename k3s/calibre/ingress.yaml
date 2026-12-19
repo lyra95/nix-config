@@ -1,0 +1,53 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: calibre-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - calibre
+  defaultBackend:
+    service:
+      name: calibre
+      port:
+        name: web
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: calibre-web-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - calibre-web
+  defaultBackend:
+    service:
+      name: calibre
+      port:
+        name: webserver
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: calibre-desktop-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+    tailscale.com/http-redirect: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - calibre-desktop
+  defaultBackend:
+    service:
+      name: calibre
+      port:
+        name: desktop

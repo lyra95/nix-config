@@ -1,0 +1,13 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: tailscale-operator
+spec:
+  repo: https://pkgs.tailscale.com/helmcharts
+  chart: tailscale-operator
+  version: 1.106.4
+  targetNamespace: tailscale
+  failurePolicy: abort
+  valuesContent: |-
+    apiServerProxyConfig:
+      mode: "true"

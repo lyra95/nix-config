@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cosmic
+spec:
+  serviceName: cosmic-headless
+  selector: {}
+  template:
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      imagePullSecrets:
+        - name: zot-pull
+      securityContext:
+        fsGroup: 10001
+      initContainers:
+        - name: mysql
+          image: docker.io/library/mysql:8.4.13.1
+          restartPolicy: Always
+          args:
+            - --bind-address=127.0.0.1
+            - --mysqlx=OFF
+          env:
+            - name: MYSQL_DATABASE
+              value: cosmic
+            - name: MYSQL_USER
+              value: cosmic
+            - name: MYSQL_ROOT_HOST
+              value: localhost
+            - name: MYSQL_PASSWORD
+              value: "1234"
+            - name: MYSQL_ROOT_PASSWORD
+              value: "$(MYSQL_PASSWORD)"
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --user="$MYSQL_USER" --database="$MYSQL_DATABASE" --execute='SELECT 1'
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+                - --protocol=TCP
+                - --host=127.0.0.1
+                - --silent
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+      containers:
+        - name: cosmic
+          image: cosmic-server
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+          ports:
+            - name: login
+              containerPort: 8484
+            - name: channel-1
+              containerPort: 7575
+            - name: channel-2
+              containerPort: 7576
+            - name: channel-3
+              containerPort: 7577
+          startupProbe:
+            tcpSocket:
+              port: login
+            periodSeconds: 5
+            failureThreshold: 48
+          readinessProbe:
+            tcpSocket:
+              port: login
+          volumeMounts:
+            - name: config
+              mountPath: /opt/server/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: logs
+              mountPath: /opt/server/logs
+      volumes:
+        - name: config
+          configMap:
+            name: cosmic-config
+        - name: logs
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-data
+      spec:
+        storageClassName: local-path
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi

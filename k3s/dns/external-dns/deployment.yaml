@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-dns
+spec:
+  strategy:
+    type: Recreate
+  selector: {}
+  template:
+    spec:
+      serviceAccountName: external-dns
+      containers:
+      - name: external-dns
+        image: registry.k8s.io/external-dns/external-dns:v0.24.0
+        env:
+         - name: EXTERNAL_DNS_PIHOLE_PASSWORD
+           valueFrom:
+             secretKeyRef:
+               name: pihole-auth
+               key: password
+        args:
+        - --source=service
+        - --source=ingress
+        - --policy=sync
+        # Pihole only supports A/AAAA/CNAME records so there is no mechanism to track ownership.
+        # You don't need to set this flag, but if you leave it unset, you will receive warning
+        # logs when ExternalDNS attempts to create TXT records.
+        - --registry=noop
+        - --provider=pihole
+        - --pihole-server=http://pi-hole:8080
+      securityContext:
+        fsGroup: 65534 # For ExternalDNS to be able to read Kubernetes token files

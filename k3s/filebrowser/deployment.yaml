@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filebrowser
+spec:
+  selector: {}
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: jonuc
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 100
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: filebrowser
+          image: gtstef/filebrowser:2.1.0-stable
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: FILEBROWSER_CONFIG
+              value: /etc/filebrowser/config.yaml
+            - name: FILEBROWSER_DATABASE_PATH
+              value: /etc/filebrowser/data/database.sqlite
+            - name: FILEBROWSER_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: filebrowser-admin
+                  key: password
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/filebrowser/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: data
+              mountPath: /etc/filebrowser/data
+            - name: home
+              mountPath: /home/jo
+      volumes:
+        - name: config
+          configMap:
+            name: filebrowser
+        - name: data
+          hostPath:
+            path: /home/jo/data/filebrowser
+            type: Directory
+        - name: home
+          hostPath:
+            path: /home/jo
+            type: Directory

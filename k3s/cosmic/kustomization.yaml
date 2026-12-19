@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cosmic
+
+labels:
+  - pairs:
+      app: cosmic
+    includeSelectors: true
+
+resources:
+  - namespace.yaml
+  - sealed-secret.yaml
+  - service.yaml
+  - statefulset.yaml
+
+images:
+  - name: cosmic-server
+    newName: zot.tail2c2b4.ts.net/cosmic
+    digest: sha256:5e5e6f584fdf91eecab28c0d790f9ba03022d16a0830a99181d081eba5b68720
+
+configMapGenerator:
+  - name: cosmic-config
+    files:
+      - config.yaml

@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zot-tailnet
+  annotations:
+    external-dns.kubernetes.io/controller: tailscale
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - zot
+  defaultBackend:
+    service:
+      name: zot
+      port:
+        name: http
