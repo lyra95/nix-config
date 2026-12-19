@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo
+spec:
+  selector: {}
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      volumes:
+        - name: data
+          hostPath:
+            path: /home/jo/data/forgejo
+            type: Directory
+      containers:
+        - name: forgejo
+          image: codeberg.org/forgejo/forgejo:15.0.14
+          env:
+            - name: FORGEJO__database__DB_TYPE
+              value: sqlite3
+            - name: FORGEJO__server__ROOT_URL
+              value: https://forgejo.tail2c2b4.ts.net/
+            - name: FORGEJO__server__DISABLE_SSH
+              value: "true"
+            - name: FORGEJO__server__LFS_START_SERVER
+              value: "true"
+            - name: FORGEJO__service__DISABLE_REGISTRATION
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 3000
+          volumeMounts:
+            - name: data
+              mountPath: /data
