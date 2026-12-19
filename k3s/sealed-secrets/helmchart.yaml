@@ -1,0 +1,13 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: sealed-secrets
+spec:
+  repo: https://bitnami.github.io/sealed-secrets
+  chart: sealed-secrets
+  version: 2.22.0
+  targetNamespace: kube-system
+  failurePolicy: abort
+  valuesContent: |-
+    fullnameOverride: sealed-secrets-controller
+    keyrenewperiod: "0"

@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pi-hole
+spec:
+  selector: {}
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: pi-hole
+          image: pihole/pihole:2025.04.0
+          env:
+            - name: TZ
+              value: Asia/Seoul
+            - name: FTLCONF_webserver_api_password
+              valueFrom:
+                secretKeyRef:
+                  name: pihole-auth
+                  key: password
+          ports:
+            - containerPort: 80
+              name: dashboard
+            - containerPort: 53
+              name: dns
+            - containerPort: 53
+              name: dns-udp
+              protocol: UDP
