@@ -18,19 +18,19 @@ spec:
           emptyDir: {}
       initContainers:
         - name: init
-          image: python:3.13-slim
+          image: python:3.13.18-slim
           command:
             [
               "sh",
               "-c",
-              "python3 -m venv /app/venv && /app/venv/bin/pip install anki==25.9.2",
+              "python3 -m venv /app/venv && /app/venv/bin/pip install anki==26.11",
             ]
           volumeMounts:
             - name: app
               mountPath: /app
       containers:
         - name: anki
-          image: python:3.13-slim
+          image: python:3.13.18-slim
           command: ["/app/venv/bin/python", "-m", "anki.syncserver"]
           env:
             - name: SYNC_USER1
