@@ -33,6 +33,9 @@ spec:
             - name: media
               mountPath: /media
               readOnly: true
+            - name: google-drive
+              mountPath: /google-drive
+              readOnly: true
       volumes:
         - name: config
           hostPath:
@@ -43,4 +46,8 @@ spec:
         - name: media
           hostPath:
             path: /home/jo/data/jellyfin/media
+            type: Directory
+        - name: google-drive
+          hostPath:
+            path: /home/jo/Cloud/GoogleDrive/data/jellyfin
             type: Directory
