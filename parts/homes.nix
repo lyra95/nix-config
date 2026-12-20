@@ -100,7 +100,7 @@ in {
           aws.enable = false;
           git.enable = true;
           rclone.enable = true;
-          home.packages = [pkgs.k9s];
+          home.packages = with pkgs; [codex k9s];
           programs.bash = {
             shellAliases.k = "kubectl";
             sessionVariables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
