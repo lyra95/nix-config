@@ -7,7 +7,9 @@
   mountOptions = remote:
     if remote == "gdrive"
     then [
-      "--allow-root"
+      "--allow-other"
+      "--default-permissions"
+      "--umask=077"
       "--vfs-cache-mode=full"
       "--vfs-cache-max-size=10G"
       "--vfs-cache-max-age=6h"
