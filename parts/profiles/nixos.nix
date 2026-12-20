@@ -28,7 +28,10 @@
       documentation.nixos.enable = false;
       networking.hostName = hostName;
       networking.networkmanager.enable = true;
-      programs.fuse.enable = true;
+      programs.fuse = {
+        enable = true;
+        userAllowOther = true;
+      };
       time.timeZone = "Asia/Seoul";
       # Allow unfree packages
       #   nixpkgs.config.allowUnfree = true;
