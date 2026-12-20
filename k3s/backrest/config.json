@@ -49,8 +49,8 @@
       ]
     },
     {
-      "id": "calibre-gdrive",
-      "uri": "rclone:gdrive:Backups/calibre",
+      "id": "calibre-onedrive",
+      "uri": "rclone:onedrive:Backups/calibre",
       "password": "${file:/secrets/restic-password}",
       "autoInitialize": true,
       "prunePolicy": {"schedule": {"cron": "0 6 * * 2"}, "maxUnusedPercent": 5},
@@ -101,7 +101,7 @@
     },
     {
       "id": "calibre",
-      "repo": "calibre-gdrive",
+      "repo": "calibre-onedrive",
       "paths": ["/snapshots/calibre"],
       "schedule": {"cron": "0 5 * * *", "clock": "CLOCK_LOCAL"},
       "retention": {"policyTimeBucketed": {"daily": 7, "weekly": 4, "monthly": 6}},

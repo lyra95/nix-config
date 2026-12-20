@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | Forgejo | `rclone:dropbox:Backups/forgejo` | 04:00 | 일요일 06:00 | 일요일 07:00 |
 | Anki | `rclone:dropbox:Backups/anki` | 04:30 | 월요일 06:00 | 월요일 07:00 |
-| Calibre | `rclone:gdrive:Backups/calibre` | 05:00 | 화요일 06:00 | 화요일 07:00 |
+| Calibre | `rclone:onedrive:Backups/calibre` | 05:00 | 화요일 06:00 | 화요일 07:00 |
 
 전체 검사는 서비스를 중지하지 않고 저장소 구조와 각 원격의 모든 Restic 데이터 팩을 읽어 무결성을 확인한다.
 
@@ -30,7 +30,7 @@ $value = kubectl -n backrest get secret backrest -o jsonpath='{.data.admin-passw
 [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($value)) | Set-Clipboard
 ```
 
-배포 전에 jonuc의 `/home/jo/.config/rclone/rclone.conf`에 `dropbox:`와 `gdrive:`를 설정하고 `rclone lsf dropbox:Backups/ --dirs-only`와 `rclone lsf gdrive:Backups/ --dirs-only`로 기존 저장소 접근을 확인한다. 새 노드에서는 기존 Dropbox와 Google Drive 계정에 다시 인증해야 한다. Backrest는 설정 파일 하나를 읽기 전용으로 마운트한다. 파일에 등록된 모든 원격의 인증 정보를 읽을 수 있으므로 Pod 접근 권한을 제한한다. 읽기 전용은 설정 파일에만 적용되며 원격 데이터는 변경할 수 있다.
+배포 전에 jonuc의 `/home/jo/.config/rclone/rclone.conf`에 `dropbox:`와 `onedrive:`를 설정하고 `rclone lsf dropbox:Backups/ --dirs-only`와 `rclone lsf onedrive:Backups/ --dirs-only`로 기존 저장소 접근을 확인한다. Calibre Restic 저장소는 `rclone:onedrive:Backups/calibre`에 이미 옮겨져 있어야 한다. 새 노드에서는 기존 Dropbox와 OneDrive 계정에 다시 인증해야 한다. Backrest는 설정 파일 하나를 읽기 전용으로 마운트한다. 파일에 등록된 모든 원격의 인증 정보를 읽을 수 있으므로 Pod 접근 권한을 제한한다. 읽기 전용은 설정 파일에만 적용되며 원격 데이터는 변경할 수 있다.
 
 운영 설정은 `config.json`에서 변경한다. UI에서는 실행, 기록 확인, 복원을 할 수 있다. 호스트에서 rclone 설정 파일을 교체하거나 Secret을 변경하면 `kubectl -n backrest rollout restart deployment/backrest`를 실행한다. 파일 단위 마운트는 교체 이전 파일을 계속 참조할 수 있다.
 
