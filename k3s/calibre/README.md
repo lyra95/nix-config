@@ -8,7 +8,7 @@ Calibre Desktop과 Calibre-Web Automated(CWA)는 `/home/jo/data/calibre/config/C
 
 1. jonuc에서 `/home/jo/data/calibre/config/cwa`를 새로 만든다. 기존 `config/`에서 `app.db`, `gdrive.db`, `.key`, `client_secrets.json`을 복사한다. SQLite 보조 파일이 있으면 함께 복사한다. 기존 `cwa/`에 덮어쓰지 않는다.
 2. 빈 `/home/jo/data/calibre/ingest`를 만든다. CWA 설정과 가져오기 폴더는 UID와 GID 1000이 쓸 수 있어야 한다.
-3. [클러스터 운영 가이드](../../docs/k3s/readme.md)에 따라 `calibre`와 `backrest`를 적용한다. CWA가 `cwa/app.db`의 서재 경로를 자동으로 갱신한다. 사용자, 책장, 도서 수를 확인한다.
+3. [KubeRestic](../kuberestic/README.md)의 CRD와 웹훅을 준비하고 `kubectl apply -k calibre`로 앱과 백업 계획을 적용한다. CWA가 `cwa/app.db`의 서재 경로를 자동으로 갱신한다. 사용자, 책장, 도서 수를 확인한다.
 
 기존 `config/app.db`는 전환 시점의 Calibre-Web 설정이다. 즉시 롤백할 때는 이전 Calibre-Web 배포와 백업 검증 경로를 함께 복구한다. 전환 후 CWA에서 변경한 계정과 책장은 이전 DB에 반영되지 않는다.
 

@@ -1,0 +1,7 @@
+apiVersion: builtin
+kind: NamespaceTransformer
+metadata:
+  name: kuberestic-system
+  namespace: kuberestic-system
+unsetOnly: true
+setRoleBindingSubjects: none

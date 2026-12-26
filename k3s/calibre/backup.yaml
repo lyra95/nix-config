@@ -1,0 +1,47 @@
+apiVersion: kuberestic.io/v1alpha1
+kind: BackupPlan
+metadata:
+  name: calibre
+spec:
+  schedule: "0 5 * * *"
+  timeZone: Asia/Seoul
+  source:
+    hostPath:
+      path: /home/jo/data/calibre/config
+      nodeName: jonuc
+  strategy:
+    quiesce:
+      scaleDown:
+        kind: Deployment
+        name: calibre
+        maxDowntime: 10m
+    staging:
+      method: Copy
+  hooks:
+    preBackup:
+      image: docker.io/library/busybox:1.37.0
+      command: ["/bin/sh", "-ec"]
+      args:
+        - |
+          cd /source
+          for file in "Calibre Library/metadata.db" cwa/app.db cwa/cwa.db; do
+            test -f "$file" && test -s "$file" || { echo "Missing or empty $file" >&2; exit 1; }
+          done
+          book=$(find "Calibre Library" -type f \( -iname '*.pdf' -o -iname '*.epub' -o -iname '*.djvu' \) -size +0c -print | head -n 1)
+          test -n "$book" || { echo "No Calibre books found" >&2; exit 1; }
+  repository:
+    rclone:
+      remote: onedrive
+      path: Backups/calibre
+      config:
+        hostPath: /home/jo/.config/rclone/rclone.conf
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
+  prune:
+    schedule: "0 6 * * 2"
+    maxUnusedPercent: 5
+  check:
+    schedule: "0 7 * * 2"
+    readDataSubsetPercent: 100

@@ -9,6 +9,7 @@
 | 비밀번호 또는 인증 키 변경 | [앱 Secret 생성과 변경](kubeseal.md#앱-secret-생성과-변경) · [Operator OAuth 갱신](tailscale-operator.md#oauth-갱신) |
 | 레지스트리와 게임 서버 운영 | [zot 로그인과 비밀번호 변경](../../k3s/zot/README.md) · [Cosmic 배포와 접속](../../k3s/cosmic/README.md) |
 | 서버 교체 또는 장애 대응 | [클러스터 복구](#클러스터-복구) · [증상별 점검](#증상별-점검) |
+| Anki, Calibre, Forgejo 백업과 복원 | [KubeRestic 운영 가이드](../../k3s/kuberestic/README.md) |
 
 ## DNS 변경
 

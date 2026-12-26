@@ -1,0 +1,48 @@
+apiVersion: kuberestic.io/v1alpha1
+kind: BackupPlan
+metadata:
+  name: anki
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Asia/Seoul
+  source:
+    hostPath:
+      path: /home/jo/data/anki
+      nodeName: jonuc
+  strategy:
+    quiesce:
+      scaleDown:
+        kind: Deployment
+        name: anki
+        maxDowntime: 10m
+    staging:
+      method: Copy
+  hooks:
+    preBackup:
+      image: docker.io/library/busybox:1.37.0
+      command: ["/bin/sh", "-ec"]
+      args:
+        - |
+          cd /source
+          for collection in */collection.anki2; do
+            test -f "$collection" && test -s "$collection" && test -d "${collection%/*}/media" || {
+              echo "Missing or empty Anki collection or missing media directory" >&2
+              exit 1
+            }
+          done
+  repository:
+    rclone:
+      remote: dropbox
+      path: Backups/anki
+      config:
+        hostPath: /home/jo/.config/rclone/rclone.conf
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
+  prune:
+    schedule: "0 6 * * 1"
+    maxUnusedPercent: 5
+  check:
+    schedule: "0 7 * * 1"
+    readDataSubsetPercent: 100

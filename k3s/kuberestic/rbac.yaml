@@ -1,0 +1,178 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kuberestic-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kuberestic-controller
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles"]
+    resourceNames: ["kuberestic-worker"]
+    verbs: ["get"]
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources: ["validatingwebhookconfigurations"]
+    resourceNames: ["kuberestic-controller"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["kuberestic.io"]
+    resources: ["backupplans"]
+    verbs: ["list", "watch"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    resourceNames: ["jonuc"]
+    verbs: ["get"]
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["subjectaccessreviews"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kuberestic-controller
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-controller
+    namespace: kuberestic-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kuberestic-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kuberestic-worker
+rules:
+  - apiGroups: ["kuberestic.io"]
+    resources: ["backupplans"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kuberestic-tls
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["kuberestic-tls"]
+    verbs: ["get", "update"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kuberestic-tls
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-controller
+    namespace: kuberestic-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kuberestic-tls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kuberestic-credentials
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["kuberestic-credentials"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kuberestic-credentials
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-worker.anki
+    namespace: anki
+  - kind: ServiceAccount
+    name: kuberestic-worker.calibre
+    namespace: calibre
+  - kind: ServiceAccount
+    name: kuberestic-worker.forgejo
+    namespace: forgejo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kuberestic-credentials
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kuberestic-plan-controller
+rules:
+  - apiGroups: ["kuberestic.io"]
+    resources: ["backupplans"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["kuberestic.io"]
+    resources: ["backupplans/status"]
+    verbs: ["patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["anki", "calibre", "forgejo"]
+    verbs: ["get", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    verbs: ["get", "create"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["rolebindings"]
+    verbs: ["get", "create"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["list", "patch", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kuberestic-plan-controller
+  namespace: anki
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-controller
+    namespace: kuberestic-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kuberestic-plan-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kuberestic-plan-controller
+  namespace: calibre
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-controller
+    namespace: kuberestic-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kuberestic-plan-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kuberestic-plan-controller
+  namespace: forgejo
+subjects:
+  - kind: ServiceAccount
+    name: kuberestic-controller
+    namespace: kuberestic-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kuberestic-plan-controller

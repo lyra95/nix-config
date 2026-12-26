@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuberestic-controller
+spec:
+  selector: {}
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      serviceAccountName: kuberestic-controller
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: telegram
+          secret:
+            secretName: backup-credentials
+            items:
+              - key: telegram-token
+                path: token
+              - key: telegram-chat
+                path: chat
+      containers:
+        - name: controller
+          image: &image zot.tail2c2b4.ts.net/kuberestic:cda9c08
+          args: ["controller", "--self-signed"]
+          ports:
+            - name: admission
+              containerPort: 8443
+          readinessProbe:
+            tcpSocket:
+              port: admission
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: MANAGED_WORKER_NAMESPACES
+              value: anki,calibre,forgejo
+            - name: WORKER_IMAGE
+              value: *image
+            - name: LOCAL_REPOSITORY_ROOT
+              value: /srv/backups
+            - name: RCLONE_CONFIG_PATH
+              value: /home/jo/.config/rclone/rclone.conf
+            - name: TELEGRAM_EVENTS
+              value: BackupFailed,BackupWarning,RestoreFailed,PruneFailed,CheckFailed,PlanInvalid
+          volumeMounts:
+            - name: telegram
+              mountPath: /etc/kuberestic/telegram
+              readOnly: true
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
