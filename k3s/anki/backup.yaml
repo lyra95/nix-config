@@ -15,8 +15,6 @@ spec:
         kind: Deployment
         name: anki
         maxDowntime: 10m
-    staging:
-      method: Copy
   hooks:
     preBackup:
       image: docker.io/library/busybox:1.37.0
