@@ -10,7 +10,6 @@ labels:
 
 resources:
   - namespace.yaml
-  - sealed-secret.yaml
   - service.yaml
   - statefulset.yaml
 

@@ -9,8 +9,6 @@ spec:
     spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
-      imagePullSecrets:
-        - name: zot-pull
       securityContext:
         fsGroup: 10001
       initContainers:
