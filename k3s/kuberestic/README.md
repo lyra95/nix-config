@@ -29,7 +29,13 @@ kubectl kustomize forgejo
 
 ## 작업 제한과 알림
 
-백업, 정리, 검사 Job은 각각 기본 24시간이 지나면 종료된다. 계획의 `spec.jobTimeoutSeconds`로 조정한다. 앱 중단 시간은 별도의 `maxDowntime`으로 관리한다.
+백업, 정리, 검사 Job은 각각 기본 24시간이 지나면 종료된다. 계획의 `spec.jobTimeoutSeconds`로 조정한다. 세 앱은 사전 검증 후 Deployment를 중지하고 읽기 전용으로 마운트한 원본을 직접 백업한다. 원격 업로드와 `restic forget`이 끝나면 앱을 재시작한다. `maxDowntime: 10m`에 도달하면 작업을 중단하고 복구를 시도한다. Pod 종료와 재기동이 지연되면 실제 중단 시간은 10분을 넘을 수 있다.
+
+## 스냅샷 경로와 보존 정책
+
+복원 전에 `restic snapshots`의 경로를 확인한다. 직접 백업의 경로는 `/source`이며, 이전 복사 방식의 백업과 Backrest 이관본은 `/snapshots/<앱>`이다. 아래 복구 절차에서 이전 스냅샷을 사용할 때는 복원 대상 아래의 `source/` 대신 `snapshots/<앱>/`을 사용한다.
+
+`restic forget`은 호스트와 경로별로 일 7개, 주 4개, 월 6개 정책을 적용한다. 새 백업이 늘어도 이전 경로의 스냅샷은 별도 그룹으로 유지된다.
 
 `PlanInvalid`가 오면 `kubectl -n <앱> get bplan <앱> -o yaml`에서 `status.message`를 확인한다. 복구 지연이 계속되면 30분 간격으로 알림이 반복된다. 백업 워커가 종료 코드 90을 반환하면 스냅샷 생성 후 보존 정책 적용이 실패한 것이므로 새 백업을 실행하기 전에 스냅샷 목록을 확인한다.
 
@@ -37,14 +43,14 @@ kubectl kustomize forgejo
 
 ## Forgejo
 
-[Forgejo 계획](../forgejo/backup.yaml)은 매일 04:00에 `/home/jo/data/forgejo`를 `rclone:dropbox:Backups/forgejo`로 백업한다. 일요일 06:00에 정리하고 07:00에 전체 검사한다. 모두 한국 시간이다. 원본을 복사하는 동안 Forgejo 접속이 중단된다.
+[Forgejo 계획](../forgejo/backup.yaml)은 매일 04:00에 `/home/jo/data/forgejo`를 `rclone:dropbox:Backups/forgejo`로 백업한다. 일요일 06:00에 정리하고 07:00에 전체 검사한다. 모두 한국 시간이다. 백업 중에는 Forgejo 접속이 중단된다.
 
 ```sh
 restic -r rclone:dropbox:Backups/forgejo snapshots --host kuberestic --tag backup-plan=forgejo/forgejo
 restic -r rclone:dropbox:Backups/forgejo restore <ID> --verify --target <빈-경로>
 ```
 
-복원본의 `snapshots/forgejo/`에서 `gitea/conf/app.ini`와 `gitea/gitea.db`를 확인한다. SQLite의 DB, WAL, SHM은 함께 다룬다. `PRAGMA integrity_check` 결과가 `ok`인지 확인하고 `git/repositories/` 아래 각 저장소에서 `git fsck --full`을 실행한다. `git/lfs/`의 각 파일에 대해 SHA-256 해시가 DB의 `lfs_meta_object.oid`와 일치하는지 확인한다.
+복원본의 `source/`에서 `gitea/conf/app.ini`와 `gitea/gitea.db`를 확인한다. SQLite의 DB, WAL, SHM은 함께 다룬다. `PRAGMA integrity_check` 결과가 `ok`인지 확인하고 `git/repositories/` 아래 각 저장소에서 `git fsck --full`을 실행한다. `git/lfs/`의 각 파일에 대해 SHA-256 해시가 DB의 `lfs_meta_object.oid`와 일치하는지 확인한다.
 
 운영 복구 시 예약을 일시 정지하고 진행 중인 작업이 끝나면 Deployment를 중지한다. 기존 데이터를 별도 보관한 뒤 소유권과 권한을 유지해 복원본을 `/home/jo/data/forgejo/`로 옮긴다. 재기동 후 `/api/healthz`, 로그인, Git 및 LFS 다운로드를 확인하고 예약을 재개한다.
 
