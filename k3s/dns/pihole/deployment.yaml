@@ -5,11 +5,25 @@ metadata:
 spec:
   selector: {}
   replicas: 1
+  strategy:
+    type: Recreate
   template:
     spec:
       containers:
         - name: pi-hole
           image: pihole/pihole:2026.11.0
+          # Set Gravity's schedule before start.sh randomizes the default weekly entry.
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              sed -i -E '/pihole updateGravity /s/^([^[:space:]]+[[:space:]]+){5}/10 3 * * * /' /crontab.txt
+              exec /usr/bin/start.sh
+          volumeMounts:
+            - name: config
+              mountPath: /etc/pihole
+            - name: logs
+              mountPath: /var/log/pihole
           env:
             - name: TZ
               value: Asia/Seoul
@@ -26,3 +40,12 @@ spec:
             - containerPort: 53
               name: dns-udp
               protocol: UDP
+      volumes:
+        - name: config
+          hostPath:
+            path: /home/jo/data/pihole/config
+            type: Directory
+        - name: logs
+          hostPath:
+            path: /home/jo/data/pihole/logs
+            type: Directory
