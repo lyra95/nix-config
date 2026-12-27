@@ -7,7 +7,13 @@
 | 새 기기에서 접속하거나 API 연결 복구 | [kubectl 접속](tailscale-operator.md#kubectl-접속) |
 | 앱 수정 및 배포 | [매니페스트 작성 규칙](../coding-style/k3s.md) · [DNS 변경](#dns-변경) |
 | 비밀번호 또는 인증 키 변경 | [앱 Secret 생성과 변경](kubeseal.md#앱-secret-생성과-변경) · [Operator OAuth 갱신](tailscale-operator.md#oauth-갱신) |
+| 레지스트리 운영 | [zot 로그인과 비밀번호 변경](../../k3s/zot/README.md) |
 | 서버 교체 또는 장애 대응 | [클러스터 복구](#클러스터-복구) · [증상별 점검](#증상별-점검) |
+| Forgejo 백업과 복원 | [KubeRestic 운영 가이드](../../k3s/kuberestic/README.md) |
+
+## 비공개 앱 관리
+
+Forgejo 접속이 가능해지면 `k3s/`에서 `git submodule update --init -- apps`로 고정된 버전을 받는다. 앱 변경은 `apps/`에서 먼저 커밋하고 Forgejo에 푸시한다. 이후 상위 저장소에서 `git add apps`로 새 커밋을 기록한다.
 
 ## DNS 변경
 

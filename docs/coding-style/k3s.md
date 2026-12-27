@@ -13,6 +13,7 @@
 ## Kustomize labels and namespaces
 
 - **Don't** repeat the same namespace and `app` selector across base manifests or rename a live Deployment selector in place.
+- **Do** set the namespace in the deployable root and define each component's `app` label once with `includeSelectors: true`. Follow `forgejo/`, where Kustomize fills the empty selectors in the base files. In `dns/`, the root supplies the namespace and the component directories supply distinct app labels.
 
 ## Named ports
 
@@ -22,10 +23,12 @@
 ## Versions and settings
 
 - **Don't** leave application upgrades to an implicit `:latest` image or an unversioned install command.
+- **Do** pin the version at the layer that delivers the app. Forgejo and ExternalDNS use explicit image tags. Keep behavior that matters explicit, such as ExternalDNS's `--policy=sync`.
 
 ## Node storage and rollouts
 
 - **Don't** use a rolling update for a single replica that writes to a shared node directory. Avoid `DirectoryOrCreate` for a mount that must contain existing data.
+- **Do** follow Forgejo by using `strategy.type: Recreate` and explicit `hostPath` entries with `type: Directory` under `/home/jo/data/`.
 
 ## Controller permissions
 

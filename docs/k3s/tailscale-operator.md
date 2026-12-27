@@ -58,5 +58,6 @@ kubectl kustomize ./tailscale | ssh jo@jonuc kubectl --kubeconfig=/etc/rancher/k
 
 ## Ingress 주의사항
 
+[Forgejo 예시](../../k3s/forgejo/ingress.yaml)의 ExternalDNS 주석은 Tailnet 주소가 Pi-hole에 등록되는 것을 막는다.
 
 HTTPS 리디렉션은 프록시에서 처리한다. 백엔드는 HTTP 요청을 받으므로 자체적으로 HTTPS 리디렉션을 켜면 루프가 생긴다. ProxyGroup에서 80번 포트 요청이 멈추면 [관련 이슈](https://github.com/tailscale/tailscale/issues/19932)를 확인한다. [Tailscale Ingress 문서](https://tailscale.com/docs/kubernetes-operator/ingress)

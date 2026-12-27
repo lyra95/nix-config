@@ -1,0 +1,3 @@
+[submodule "k3s/apps"]
+	path = k3s/apps
+	url = https://forgejo.tail2c2b4.ts.net/jo/k3s-apps.git
