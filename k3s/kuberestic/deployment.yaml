@@ -23,7 +23,7 @@ spec:
                 path: chat
       containers:
         - name: controller
-          image: &image zot.tail2c2b4.ts.net/kuberestic:cda9c08
+          image: &image zot.tail2c2b4.ts.net/kuberestic:84285d3
           args: ["controller", "--self-signed"]
           ports:
             - name: admission
@@ -36,8 +36,6 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: MANAGED_WORKER_NAMESPACES
-              value: forgejo
             - name: WORKER_IMAGE
               value: *image
             - name: LOCAL_REPOSITORY_ROOT

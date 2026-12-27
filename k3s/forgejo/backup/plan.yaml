@@ -29,6 +29,9 @@ spec:
             test -d "$dir" || { echo "Missing $dir" >&2; exit 1; }
           done
   repository:
+    passwordSecretRef:
+      name: backup-password
+      key: restic-password
     rclone:
       remote: dropbox
       path: Backups/forgejo

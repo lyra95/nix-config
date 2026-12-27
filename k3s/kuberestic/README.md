@@ -1,31 +1,27 @@
 # jonuc의 KubeRestic
 
-[cda9c08](https://github.com/lyra95/KubeRestic/tree/cda9c08/deploy)의 배포 파일을 기준으로 한다. 업데이트할 때는 Linux amd64 이미지를 커밋의 짧은 SHA로 Zot에 푸시하고, `deployment.yaml`의 `&image`와 해당 이미지의 `crd` 출력인 `backupplans.generated.yaml`을 함께 갱신한다.
-
-각 앱의 Kustomization에 `backup.yaml`이 포함된다. `k3s/`에서 다음 경로를 확인한다.
+[84285d3](https://github.com/lyra95/KubeRestic/tree/84285d3/deploy)의 배포 파일을 기준으로 한다. 업데이트할 때는 Linux amd64 이미지를 커밋의 짧은 SHA로 Zot에 푸시하고 `deployment.yaml`의 `&image`를 갱신한다. 같은 커밋의 CLI로 `k3s/`에서 생성 파일을 갱신하고 변경 사항을 검토한 뒤 Git에 포함한다.
 
 ```powershell
-kubectl kustomize zot
+kuberestic generate crd -o kuberestic/backupplans.generated.yaml
+kuberestic generate namespace-rbac -o kuberestic-rbac/rbac.generated.yaml
 kubectl kustomize kuberestic
-kubectl kustomize forgejo
 ```
+
+## 앱 추가와 권한 관리
+
+1. 앱의 `backup/plan.yaml`에 저장소, rclone 설정 경로와 `passwordSecretRef`를 지정한다. [Sealed Secrets 절차](../../docs/k3s/kubeseal.md)에 따라 앱 네임스페이스의 `backup-password` Secret에 `restic-password` 키를 봉인해 `backup/sealed-secret.yaml`로 저장한다.
+3. 렌더링 결과에서 워커 계정은 앱 네임스페이스에, 컨트롤러 계정은 `kuberestic-system`에 속하는지 확인한다. Deployment 접근 권한은 중지할 대상 이름으로 제한한다. 호스트 파일에 접근할 수 있는 BackupPlan 수정 권한과 워커 계정 사용 권한을 제한한다.
+4. 계획 변경 시 권한을 다시 생성하고 불필요해진 파일과 참조를 제거한다. 삭제할 때는 예약을 중지하고 실행 중인 작업이 끝난 뒤 계획과 해당 권한을 제거한다. 네임스페이스의 마지막 계획을 삭제할 때 공통 리소스 참조도 제거한다.
 
 ## 배포 전 확인
 
 1. Zot에 익명 읽기 정책을 먼저 반영한다. Zot은 설정 변경 시 Pod를 재생성하므로 이미지 다운로드가 잠시 중단될 수 있다.
-4. 세 앱의 백업 예약이 모두 활성화되어 있다. 복구 시에는 앱을 적용하기 전에 해당 BackupPlan의 `spec.suspend`를 `true`로 설정하고 복구 검증이 끝나면 예약을 재개한다.
+3. 세 앱의 백업 예약이 모두 활성화되어 있다. 복구 시에는 앱을 적용하기 전에 해당 BackupPlan의 `spec.suspend`를 `true`로 설정하고 복구 검증이 끝나면 예약을 재개한다.
 
 기존 Restic 비밀번호를 유지하고 jonuc의 `/home/jo/.config/rclone/rclone.conf`에 Dropbox와 OneDrive를 설정한다. 새 노드에서 복구할 때는 Sealed Secrets 키를 먼저 복원한다. 키와 원격 인증 정보는 Forgejo와 이 백업 저장소에 의존하지 않고 확보할 수 있어야 한다. 기존 저장소를 다시 초기화하지 않는다.
 
-워커는 공유 Secret에서 Restic 비밀번호만 읽고 jonuc의 rclone 파일을 사용한다. Telegram Secret은 컨트롤러만 마운트한다. 계획 작성자는 호스트 파일에 접근할 수 있으므로 BackupPlan 수정 권한과 워커 계정 사용 권한을 제한한다.
-
-## 워커 권한
-
-신규 앱은 중앙 `rbac.yaml`에 해당 네임스페이스의 컨트롤러 RoleBinding을 추가하고 허용할 Deployment 이름을 확인한다. 공유 비밀번호가 필요하면 `kuberestic-credentials` RoleBinding에 그 네임스페이스의 `kuberestic-worker.<계획명>` 계정을 추가한다. `deployment.yaml`의 `MANAGED_WORKER_NAMESPACES`에도 네임스페이스를 추가한다. 컨트롤러를 배포한 뒤 앱의 BackupPlan을 적용한다.
-
-계획 삭제 시 워커 계정과 RoleBinding은 함께 삭제된다. 공유 비밀번호 접근 권한은 중앙에서 직접 제거한다. 이름을 재사용하기 전에 기존 권한을 확인한다.
-
-수동 계정으로 되돌릴 때는 먼저 예약을 일시 정지하고 진행 중인 작업이 끝날 때까지 기다린다. KubeRestic 배포 버전의 `deploy/worker/rbac.yaml`을 앱 네임스페이스에 적용한다. 중앙 컨트롤러 권한은 유지하고 `kuberestic-credentials` RoleBinding에 해당 네임스페이스의 `kuberestic-worker` 계정을 추가한다. 해당 네임스페이스를 `MANAGED_WORKER_NAMESPACES`에서 `ROLLBACK_WORKER_NAMESPACES`로 옮긴다. `status.managedWorker`가 false이고 CronJob이 수동 계정을 사용하는지 확인한 뒤 롤백 설정과 기존 계획별 계정의 공유 권한을 제거하고 예약을 재개한다.
+세 앱은 기존 저장소의 비밀번호 값을 유지하되 각 네임스페이스의 Secret을 사용한다. 노드의 rclone 파일은 공용이다. Telegram Secret은 컨트롤러만 마운트한다.
 
 ## 작업 제한과 알림
 
@@ -43,7 +39,7 @@ kubectl kustomize forgejo
 
 ## Forgejo
 
-[Forgejo 계획](../forgejo/backup.yaml)은 매일 04:00에 `/home/jo/data/forgejo`를 `rclone:dropbox:Backups/forgejo`로 백업한다. 일요일 06:00에 정리하고 07:00에 전체 검사한다. 모두 한국 시간이다. 백업 중에는 Forgejo 접속이 중단된다.
+[Forgejo 계획](../forgejo/backup/plan.yaml)은 매일 04:00에 `/home/jo/data/forgejo`를 `rclone:dropbox:Backups/forgejo`로 백업한다. 일요일 06:00에 정리하고 07:00에 전체 검사한다. 모두 한국 시간이다. 백업 중에는 Forgejo 접속이 중단된다.
 
 ```sh
 restic -r rclone:dropbox:Backups/forgejo snapshots --host kuberestic --tag backup-plan=forgejo/forgejo
